@@ -1,0 +1,88 @@
+---
+title: Internacionalización (i18n) en Bloques
+description: A document with frontmatter
+---
+
+## Configuración base
+
+Para habilitar soporte multilenguaje en tu documentación, necesitas declarar los idiomas en tu `docs.json` mediante el campo `languages`:
+
+```json
+`{
+ "name": "My Docs",
+ "languages": ["en", "es"],
+ "navigation": [...]
+}`
+```
+
+> El idioma por defecto siempre es inglés (`en`). La URL base nunca mostrará el prefijo `/en` — las páginas en inglés se sirven directamente en `/introduction`, `/guide`, etc.
+
+***
+
+## Opción 1 — Carpetas por idioma (recomendada)
+
+Esta es la manera más sencilla de tener documentación en múltiples idiomas.
+
+### Estructura de archivos
+
+```typescript
+`en/
+ introduction.md
+ getting-started.md
+es/
+ introduction.md
+ getting-started.md
+docs.json`
+```
+
+**Reglas importantes:**
+
+- Los archivos dentro de `en/` y `es/` deben llamarse **exactamente igual**.
+- Los nombres de archivo deben estar **en inglés** en ambas carpetas (ej. `introduction.md`, no `introduccion.md`). Esto es porque el enrutamiento toma como referencia los slugs en inglés.
+- El contenido de cada archivo puede estar en su respectivo idioma.
+
+### Cómo funciona
+
+Al declarar `"languages": ["en", "es"]` en `docs.json`, Bloques detecta automáticamente que tienes más de un idioma y:
+
+1. Muestra el **botón de cambio de idioma** en la documentación.
+2. Sirve `/introduction` desde `en/introduction.md`.
+3. Sirve `/es/introduction` desde `es/introduction.md`.
+
+Si una página existe en inglés pero no en español, se sirve la versión en inglés como fallback.
+
+***
+
+## Opción 2 — Archivo `docs.es.json` _(experimental)_
+
+> ⚠️ **Esta opción está en modo experimental.** El comportamiento puede cambiar en futuras versiones.
+
+Si quieres servir una documentación completamente en español con su propio mapeo de navegación, puedes crear un archivo `docs.es.json` en la raíz del repositorio con la misma estructura que `docs.json`.
+
+```json
+`// docs.es.json
+{
+ "name": "Mi Documentación",
+ "navigation": [
+ {
+ "group": "Inicio",
+ "pages": ["introduccion", "primeros-pasos"]
+ }
+ ]
+}`
+```
+
+En este caso los archivos sí pueden nombrarse en español.
+
+**Limitación actual:** al usar `docs.es.json`, el botón de cambio de idioma no aparece en la UI. Esta opción es útil si quieres servir una documentación enteramente en un solo idioma diferente al inglés, sin necesidad de mantener una versión en inglés en paralelo.
+
+***
+
+## Resumen
+
+|  | Opción 1 (carpetas) | Opción 2 (docs.es.json) |
+| --- | --- | --- |
+| Botón de cambio de idioma | ✅ Sí | ❌ No (por ahora) |
+| Fallback a inglés si falta traducción | ✅ Sí | ❌ No |
+| Nombres de archivo en español | ❌ No | ✅ Sí |
+| Estado | Estable | Experimental |
